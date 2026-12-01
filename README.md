@@ -12,7 +12,8 @@ Tora's toolkit - third libraries：以 git submodule 方式托管第三方开源
 | OpenMesh | 7.0（tag `OpenMesh-7.0`，固定 commit `d1fdd45c`），位于 `third_party/openmesh/openmesh7.0`；官方 Git 服务器不可达，使用 GitLab.com 镜像，内容已与官方 7.0 发行包逐文件校验一致 |
 | GTest | 1.5.0（tag `release-1.5.0`，固定 commit `c9d6f5e0`），位于 `third_party/gtest/gtest1.5.0`；上游 CMake 无 install 规则且强制 `/MT`，仓库内提供包装工程 `third_party/gtest/CMakeLists.txt` |
 | Dear ImGui | 1.93.0（tag `v1.93.0`，固定 commit `c1aaac65`），位于 `third_party/imgui/imgui1.93.0`（`ocornut/imgui`）；源码级库，上游无 CMakeLists 与 install 规则，仓库内提供包装工程 `third_party/imgui/CMakeLists.txt`（编 Win32 + DX11 后端） |
-| 许可证 | Boost Software License 1.0；Eigen 主要为 MPL2；OpenMesh 为 3-clause BSD；GTest 为 3-clause BSD；Dear ImGui 为 MIT |
+| libigl | 2.6.4（tag `v2.6.4`，gitlink 固定 commit `7100764c`），位于 `third_party/libigl/libigl2.6.4`（`libigl/libigl`）；本体仅编 core 静态库，tutorial 的 16 个依赖（glfw、embree、CGAL 等）同样以子模块维护，构建时经 `FETCHCONTENT_SOURCE_DIR_*` 重定向，另有独立的 `build_all_tutorial.bat` 构建官方 tutorial 全部章节，详见操作说明 §14 |
+| 许可证 | Boost Software License 1.0；Eigen 主要为 MPL2；OpenMesh 为 3-clause BSD；GTest 为 3-clause BSD；Dear ImGui 为 MIT；libigl 为 MPL2（copyleft 模块 GPL，仅 tutorial 构建使用） |
 
 目录约定：`third_party/<库名>/<库名><版本>/`，版本目录本身就是 submodule 路径。目录名仅用于识别版本，权威版本仍由 gitlink 钉死。
 
@@ -40,12 +41,13 @@ git submodule update --init third_party/eigen/eigen3.4.0
 git submodule update --init third_party/openmesh/openmesh7.0
 git submodule update --init third_party/gtest/gtest1.5.0
 git submodule update --init third_party/imgui/imgui1.93.0
+git submodule update --init third_party/libigl/libigl2.6.4
 
 cd third_party/boost/boost1.89.0
 git submodule update --init --recursive --depth 1 --jobs 8
 ```
 
-Windows 下可直接双击仓库根目录的 `完整拉取所有第三方库.bat` 完成上述全部拉取步骤：脚本会先做一次全量状态检查，全部就绪时直接退出、不做更新与 checkout；否则同步并递归拉取 5 个库（含 Boost 的 170 个嵌套子模块），失败自动多轮及逐项重试、清理中断残留，可重复运行；仅在未设置时补齐 `.git/config` 的网络超时项。
+Windows 下可直接双击仓库根目录的 `完整拉取所有第三方库.bat` 完成上述全部拉取步骤：脚本会先做一次全量状态检查，全部就绪时直接退出、不做更新与 checkout；否则同步并递归拉取 6 个库及 libigl tutorial 的 16 个依赖库（含 Boost 的 170 个嵌套子模块），失败自动多轮及逐项重试、清理中断残留，可重复运行；仅在未设置时补齐 `.git/config` 的网络超时项。
 
 克隆后 `third_party/boost/boost1.89.0` 只有空骨架：<span style="background-color: #40E0D0;">Boost 嵌套子模块的初始化状态不会随仓库同步，必须用上面的命令补拉。</span>推荐一次拉取全部 170 个子模块（浅克隆）；只做嵌入式使用时，也可以只拉 `geometry` + `serialization` 的依赖闭包，见[操作说明 §2.3](操作说明.md#23-只拉取依赖闭包可选)。Eigen、OpenMesh、GTest 与 Dear ImGui 都没有嵌套子模块，执行 `git submodule update --init` 后即可直接使用。
 
@@ -100,8 +102,9 @@ target_link_libraries(your_target PRIVATE imgui)
 | OpenMesh 7.0 | `third_party/openmesh/build_release7.0.bat` / `build_debug7.0.bat` | `include/` + `libs/`（`OpenMeshCore`、`OpenMeshTools`） |
 | GTest 1.5.0 | `third_party/gtest/build_release1.5.0.bat` / `build_debug1.5.0.bat` | `include/` + `libs/`（`gtest`、`gtest_main`） |
 | Dear ImGui 1.93.0 | `third_party/imgui/build_release1.93.0.bat` / `build_debug1.93.0.bat` | `include/`（含 `backends/`）+ `libs/imgui.lib` |
+| libigl 2.6.4 | `third_party/libigl/build_release2.6.4.bat` / `build_debug2.6.4.bat` | `include/`（igl 核心头文件）+ `libs/igl.lib`（仅 core，含 CMake 配置） |
 
-仓库根目录另有 `build_all_release.bat` / `build_all_debug.bat`，按上表顺序调用五个库的对应脚本：单个库失败不会中断其余库，全部结束后汇总结果，有失败时以非零退出码返回。
+仓库根目录另有 `build_all_release.bat` / `build_all_debug.bat`，按上表顺序调用六个库的对应脚本：单个库失败不会中断其余库，全部结束后汇总结果，有失败时以非零退出码返回。此外 `build_all_tutorial.bat` 以 libigl 子模块为源码构建官方 tutorial 全部章节（Release，产物在 `tutorial\libigl_tutorial\bin\Release\`，85 个 exe，构建期不联网），其 16 个依赖库只随该构建使用、不进 `install/`。
 
 前置条件：CMake 在 `PATH` 中、安装 Visual Studio 2022、Boost 的全部嵌套子模块已初始化。输出统一为 x64 静态库。产物布局、CMake 用法与限制见 [操作说明.md §10](操作说明.md#10-预编译与安装脚本)。
 
@@ -110,6 +113,7 @@ target_link_libraries(your_target PRIVATE imgui)
 ## 3. 注意事项
 
 - <span style="background-color: #40E0D0;">Eigen 官方仓库在 GitLab（`gitlab.com/libeigen/eigen`）。</span>GitHub 上的 `eigen-mirror/eigen` 属第三方镜像，本仓库不作为依赖源。
+- <span style="background-color: #40E0D0;">`third_party/eigen/` 下有 3.4.0 与 5.0.1 两个版本并存</span>：3.4.0 是本仓库的安装版本（`install/eigen`，供各工程使用）；5.0.1 仅供 libigl 的 tutorial 构建经 `FETCHCONTENT_SOURCE_DIR_EIGEN` 使用，不进 `install/`。两版头文件前缀同为 `Eigen/`，不要把两套 include 目录同时加进同一个 target。imgui 同理：1.93.0 是安装版本，1.85.0 仅供 libigl 使用（见操作说明 §14.2）。
 - Eigen 的 `blas/` 子目录会调用 `check_language(Fortran)`：Visual Studio 生成器下 CMake 通过 `devenv` 编译 `CompilerIdFortran.vfproj` 来识别 Fortran 编译器，<span style="background-color: #40E0D0;">没有 Fortran 工具链的机器上该检测可能长时间不返回</span>。嵌入式用法在 `add_subdirectory` 前写 `set(CMAKE_Fortran_COMPILER NOTFOUND)`，预编译脚本传 `-DCMAKE_Fortran_COMPILER=NOTFOUND`，即可跳过。
 - <span style="background-color: #40E0D0;">OpenMesh 7.0 的官方 Git 服务器（RWTH GitLab）当前网络不可达，submodule 指向已校验的 GitLab.com 镜像。</span>镜像 tag 与官方 7.0 发行包逐文件一致；若镜像失效，可切换到同 commit 的其它镜像（见操作说明）。
 - OpenMesh 7.0 无法用 win32 线程模型的 MinGW 编译（`mostream.hh` 依赖 `std::mutex`），请使用 MSVC 或 posix 线程版 MinGW。

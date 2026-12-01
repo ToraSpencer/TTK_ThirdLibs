@@ -58,3 +58,11 @@ venv/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# libigl tutorial build output
+tutorial/
+
+# Windows junction into the merged Boost header tree, created by
+# build_all_tutorial.bat for the tutorial FetchContent shim (regenerated on
+# demand; git cannot represent a junction and would track its contents).
+third_party/boost/tutorial-fetch-shim/boost/

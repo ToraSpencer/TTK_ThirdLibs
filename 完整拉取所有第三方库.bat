@@ -3,8 +3,8 @@ rem ============================================================
 rem Fetch all third-party submodules (double-click to run).
 rem
 rem - Directory: repository root (next to .gitmodules).
-rem - Fetches the 5 top-level submodules plus Boost's 170 nested
-rem   submodules (shallow clone of the pinned commits).
+rem - Fetches the 6 top-level libraries plus libigl tutorial's 16 deps,
+rem   plus Boost's 170 nested submodules (shallow clone of pinned commits).
 rem - Multi-round retry, then per-submodule retry with cleanup of
 rem   half-cloned directories.
 rem - Safe to re-run: a full state check runs first; when every
@@ -27,12 +27,13 @@ set "EXIT_CODE=0"
 echo ============================================================
 echo   TTK_ThirdLibs - Fetch all third-party submodules
 echo ============================================================
-echo   Recursively fetching 5 submodules (Boost has 170 nested):
+echo   Recursively fetching 6 libraries + libigl deps (Boost has 170 nested):
 echo     - Boost 1.89.0
-echo     - Eigen 3.4.0
+echo     - Eigen 3.4.0 + 5.0.1 (5.0.1 for libigl only)
 echo     - OpenMesh 7.0
 echo     - Google Test 1.5.0
-echo     - Dear ImGui 1.93.0
+echo     - Dear ImGui 1.93.0 + 1.85.0 (1.85.0 for libigl only)
+echo     - libigl 2.6.4 + 16 tutorial dependency repos
 echo ============================================================
 echo.
 

@@ -17,7 +17,7 @@ echo Configuration: Debug, x64
 echo ========================================
 echo.
 
-echo [1/5] Boost 1.89.0 ...
+echo [1/6] Boost 1.89.0 ...
 call third_party\boost\build_debug1.89.0.bat
 set "EXIT_CODE=%errorlevel%"
 if not "%EXIT_CODE%"=="0" (
@@ -26,7 +26,7 @@ if not "%EXIT_CODE%"=="0" (
 )
 echo.
 
-echo [2/5] Eigen 3.4.0 ...
+echo [2/6] Eigen 3.4.0 ...
 call third_party\eigen\build_debug3.4.0.bat
 set "EXIT_CODE=%errorlevel%"
 if not "%EXIT_CODE%"=="0" (
@@ -35,7 +35,7 @@ if not "%EXIT_CODE%"=="0" (
 )
 echo.
 
-echo [3/5] OpenMesh 7.0 ...
+echo [3/6] OpenMesh 7.0 ...
 call third_party\openmesh\build_debug7.0.bat
 set "EXIT_CODE=%errorlevel%"
 if not "%EXIT_CODE%"=="0" (
@@ -44,7 +44,7 @@ if not "%EXIT_CODE%"=="0" (
 )
 echo.
 
-echo [4/5] Google Test 1.5.0 ...
+echo [4/6] Google Test 1.5.0 ...
 call third_party\gtest\build_debug1.5.0.bat
 set "EXIT_CODE=%errorlevel%"
 if not "%EXIT_CODE%"=="0" (
@@ -53,11 +53,20 @@ if not "%EXIT_CODE%"=="0" (
 )
 echo.
 
-echo [5/5] Dear ImGui 1.93.0 ...
+echo [5/6] Dear ImGui 1.93.0 ...
 call third_party\imgui\build_debug1.93.0.bat
 set "EXIT_CODE=%errorlevel%"
 if not "%EXIT_CODE%"=="0" (
   echo [WARN] Dear ImGui 1.93.0 failed with exit code %EXIT_CODE%
+  set "FAILED=1"
+)
+echo.
+
+echo [6/6] libigl 2.6.4 ...
+call third_party\libigl\build_debug2.6.4.bat
+set "EXIT_CODE=%errorlevel%"
+if not "%EXIT_CODE%"=="0" (
+  echo [WARN] libigl 2.6.4 failed with exit code %EXIT_CODE%
   set "FAILED=1"
 )
 echo.

@@ -13,3 +13,54 @@
 [submodule "third_party/imgui/imgui1.93.0"]
 	path = third_party/imgui/imgui1.93.0
 	url = https://github.com/ocornut/imgui.git
+[submodule "third_party/libigl/libigl2.6.4"]
+	path = third_party/libigl/libigl2.6.4
+	url = https://github.com/libigl/libigl.git
+[submodule "third_party/glad/glad-651a4251"]
+	path = third_party/glad/glad-651a4251
+	url = https://github.com/libigl/libigl-glad.git
+[submodule "third_party/predicates/predicates-decb7bc1"]
+	path = third_party/predicates/predicates-decb7bc1
+	url = https://github.com/libigl/libigl-predicates.git
+[submodule "third_party/tetgen/tetgen-e05aca7d"]
+	path = third_party/tetgen/tetgen-e05aca7d
+	url = https://github.com/libigl/tetgen.git
+[submodule "third_party/triangle/triangle-62f02db9"]
+	path = third_party/triangle/triangle-62f02db9
+	url = https://github.com/libigl/triangle.git
+[submodule "third_party/imgui/imgui1.85.0"]
+	path = third_party/imgui/imgui1.85.0
+	url = https://github.com/ocornut/imgui.git
+[submodule "third_party/eigen5.0.1"]
+	path = third_party/eigen/eigen5.0.1
+	url = https://gitlab.com/libeigen/eigen.git
+[submodule "third_party/stb/stb-f67165c2"]
+	path = third_party/stb/stb-f67165c2
+	url = https://github.com/nothings/stb.git
+[submodule "third_party/tinyxml2/tinyxml2-d175e9de"]
+	path = third_party/tinyxml2/tinyxml2-d175e9de
+	url = https://github.com/leethomason/tinyxml2.git
+[submodule "third_party/spectra/spectra-bbdc521b"]
+	path = third_party/spectra/spectra-bbdc521b
+	url = https://github.com/alecjacobson/spectra.git
+[submodule "third_party/imguizmo/imguizmo-a2356726"]
+	path = third_party/imguizmo/imguizmo-a2356726
+	url = https://github.com/CedricGuillemet/ImGuizmo.git
+[submodule "third_party/cycodebase/cycodebase-e36f3cff"]
+	path = third_party/cycodebase/cycodebase-e36f3cff
+	url = https://github.com/cemyuksel/cyCodeBase.git
+[submodule "third_party/libigl-imgui/libigl-imgui-7e1053e7"]
+	path = third_party/libigl-imgui/libigl-imgui-7e1053e7
+	url = https://github.com/libigl/libigl-imgui.git
+[submodule "third_party/glfw/glfw3.4.0"]
+	path = third_party/glfw/glfw3.4.0
+	url = https://github.com/glfw/glfw.git
+[submodule "third_party/embree/embree4.4.0"]
+	path = third_party/embree/embree4.4.0
+	url = https://github.com/embree/embree.git
+[submodule "third_party/cgal/cgal6.0.1"]
+	path = third_party/cgal/cgal6.0.1
+	url = https://github.com/CGAL/cgal.git
+[submodule "third_party/libigl-tutorial-data/libigl-tutorial-data-644dd410"]
+	path = third_party/libigl-tutorial-data/libigl-tutorial-data-644dd410
+	url = https://github.com/libigl/libigl-tutorial-data.git
