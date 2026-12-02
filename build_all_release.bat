@@ -53,7 +53,7 @@ if not "%EXIT_CODE%"=="0" (
 )
 echo.
 
-echo [5/6] Dear ImGui 1.93.0 ...
+echo [5/8] Dear ImGui 1.93.0 ...
 call third_party\imgui\build_release1.93.0.bat
 set "EXIT_CODE=%errorlevel%"
 if not "%EXIT_CODE%"=="0" (
@@ -62,7 +62,25 @@ if not "%EXIT_CODE%"=="0" (
 )
 echo.
 
-echo [6/6] libigl 2.6.4 ...
+echo [6/8] GLFW 3.4.0 ...
+call third_party\glfw\build_release.bat
+set "EXIT_CODE=%errorlevel%"
+if not "%EXIT_CODE%"=="0" (
+  echo [WARN] GLFW 3.4.0 failed with exit code %EXIT_CODE%
+  set "FAILED=1"
+)
+echo.
+
+echo [7/8] glad (libigl-glad @ 651a4251) ...
+call third_party\glad\build_release.bat
+set "EXIT_CODE=%errorlevel%"
+if not "%EXIT_CODE%"=="0" (
+  echo [WARN] glad failed with exit code %EXIT_CODE%
+  set "FAILED=1"
+)
+echo.
+
+echo [8/8] libigl 2.6.4 ...
 call third_party\libigl\build_release2.6.4.bat
 set "EXIT_CODE=%errorlevel%"
 if not "%EXIT_CODE%"=="0" (
