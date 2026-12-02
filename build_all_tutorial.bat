@@ -22,6 +22,7 @@ cd /d "%~dp0"
 where cmake >nul 2>nul
 if errorlevel 1 (
   echo [ERROR] cmake was not found in PATH.
+  pause
   exit /b 1
 )
 
@@ -33,6 +34,7 @@ set "SHIM=%~dp0third_party\boost\tutorial-fetch-shim"
 if not exist "%SRC%\CMakeLists.txt" (
   echo [ERROR] libigl source not found: "%SRC%"
   echo         Fetch submodules first - see repo README section 2.
+  pause
   exit /b 1
 )
 
@@ -52,6 +54,7 @@ if not exist "%SHIM%\boost" mklink /J "%SHIM%\boost" "%BOOST_SRC%\boost"
 if not exist "%SHIM%\boost\version.hpp" (
   echo [ERROR] Failed to create the shim junction "%SHIM%\boost".
   echo         Remove the stale junction manually and re-run this script.
+  pause
   exit /b 1
 )
 
@@ -77,11 +80,17 @@ cmake -S "%SRC%" -B "%BUILD%" -G "Visual Studio 17 2022" -A x64 ^
   "-DFETCHCONTENT_SOURCE_DIR_TETGEN=%~dp0third_party\tetgen\tetgen-e05aca7d" ^
   "-DFETCHCONTENT_SOURCE_DIR_TINYXML2=%~dp0third_party\tinyxml2\tinyxml2-d175e9de" ^
   "-DFETCHCONTENT_SOURCE_DIR_TRIANGLE=%~dp0third_party\triangle\triangle-62f02db9"
-if errorlevel 1 exit /b 1
+if errorlevel 1 (
+  pause
+  exit /b 1
+)
 
 echo [3/3] Building tutorials (Release)...
 cmake --build "%BUILD%" --config Release --parallel 2
-if errorlevel 1 exit /b 1
+if errorlevel 1 (
+  pause
+  exit /b 1
+)
 
 echo [OK] libigl tutorials built into "%BUILD%\bin"
 endlocal
