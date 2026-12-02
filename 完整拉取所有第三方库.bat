@@ -122,7 +122,9 @@ rem Subroutines
 rem ============================================================
 
 rem Collect submodule status and write the not-ready list.
-rem Arg: quick = status only; full = also verify HEAD is readable.
+rem Arg: quick = status only; full = also verify HEAD is readable and the
+rem worktree is materialized (a clone that stopped before checkout leaves an
+rem "empty shell": objects and HEAD present, index and files missing).
 :check_status
 set "FULL_CHECK=%~1"
 set "STATUS_FILE=%TEMP%\ttk_thirdlibs_status.txt"
@@ -145,7 +147,19 @@ for /f "usebackq tokens=1,2" %%A in ("%STATUS_FILE%") do (
   if "!STATE:~0,1!"=="+" set "BAD=1"
   if "!BAD!"=="0" if /i "%FULL_CHECK%"=="full" (
     git -C "!SUB!" rev-parse --verify HEAD >nul 2>nul
-    if errorlevel 1 set "BAD=1"
+    if errorlevel 1 (
+      set "BAD=1"
+    ) else (
+      rem Empty shell = HEAD readable but no index entries and no worktree
+      rem files besides the .git link. findstr/dir are Windows built-ins;
+      rem do NOT use find.exe here - Git for Windows may shadow it with
+      rem GNU find, which would misparse the arguments and scan the disk.
+      git -C "!SUB!" ls-files --cached 2>nul | findstr /r /c:"^." >nul 2>nul
+      if errorlevel 1 set "BAD=1"
+      set "HAS_ENTRY=0"
+      for /f "delims=" %%F in ('dir /b /a "!SUB!" 2^>nul') do if /i not "%%F"==".git" set "HAS_ENTRY=1"
+      if "!HAS_ENTRY!"=="0" set "BAD=1"
+    )
   )
   if "!BAD!"=="1" (
     set /a REMAIN_COUNT+=1
