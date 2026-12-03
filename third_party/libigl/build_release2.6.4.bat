@@ -78,8 +78,9 @@ xcopy /Y "%BUILD%\lib\%CONFIG%\igl_opengl.lib" "%PREFIX%\libs\" >nul || exit /b 
 xcopy /Y "%BUILD%\lib\%CONFIG%\igl_glfw.lib" "%PREFIX%\libs\" >nul || exit /b 1
 xcopy /Y "%BUILD%\lib\%CONFIG%\glad.lib" "%PREFIX%\libs\" >nul || exit /b 1
 xcopy /Y "%BUILD%\lib\%CONFIG%\glfw3.lib" "%PREFIX%\libs\" >nul || exit /b 1
+rem libigl 2.6.4 has no include\igl\glfw directory: the GLFW module headers
+rem live under include\igl\opengl\glfw and are copied by the xcopy below.
 xcopy /E /I /Y "%SRC%\include\igl\opengl" "%PREFIX%\include\igl\opengl" >nul || exit /b 1
-xcopy /E /I /Y "%SRC%\include\igl\glfw" "%PREFIX%\include\igl\glfw" >nul || exit /b 1
 
 echo [OK] libigl 2.6.4 %CONFIG% installed to "%PREFIX%"
 endlocal
