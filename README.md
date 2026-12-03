@@ -44,6 +44,8 @@ git submodule update --init third_party/openmesh/openmesh7.0
 git submodule update --init third_party/gtest/gtest1.5.0
 git submodule update --init third_party/imgui/imgui1.93.0
 git submodule update --init third_party/libigl/libigl2.6.4
+git submodule update --init third_party/glfw/glfw3.4.0
+git submodule update --init third_party/glad/glad-651a4251
 
 cd third_party/boost/boost1.89.0
 git submodule update --init --recursive --depth 1 --jobs 8
