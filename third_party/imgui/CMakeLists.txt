@@ -28,6 +28,7 @@ set(IMGUI_SOURCES
   "${IMGUI_SRC}/imgui_widgets.cpp"
   "${IMGUI_SRC}/backends/imgui_impl_win32.cpp"
   "${IMGUI_SRC}/backends/imgui_impl_dx11.cpp"
+  "${IMGUI_SRC}/backends/imgui_impl_opengl3.cpp"
 )
 if(IMGUI_BUILD_DEMO)
   list(APPEND IMGUI_SOURCES "${IMGUI_SRC}/imgui_demo.cpp")
@@ -61,5 +62,6 @@ install(FILES
 install(FILES
   "${IMGUI_SRC}/backends/imgui_impl_win32.h"
   "${IMGUI_SRC}/backends/imgui_impl_dx11.h"
+  "${IMGUI_SRC}/backends/imgui_impl_opengl3.h"
   DESTINATION include/backends
 )
