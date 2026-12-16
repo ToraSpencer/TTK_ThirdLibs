@@ -61,3 +61,19 @@ foreach(lib IN LISTS _BOOST_LIBS)
         target_link_libraries(Boost::${lib} INTERFACE boost_throw_exception_impl)
     endif()
 endforeach()
+
+# CGAL 6.1+ requires find_package(Boost 1.74 CONFIG) to succeed, but libigl's
+# cgal.cmake recipe calls ignore_package(Boost 1.71.0), which writes a fake
+# BoostConfig with version 1.71.0 that CGAL 6.1.4 then rejects. Provide our
+# own config with the real version first: an empty config (the targets are
+# already defined above) plus a 1.89.0 version file, with Boost_DIR forced so
+# the recipe's later set(... CACHE PATH "") without FORCE cannot override it.
+include(CMakePackageConfigHelpers)
+set(_BOOST_SHIM_CONF_DIR ${CMAKE_CURRENT_BINARY_DIR}/BoostShim)
+file(WRITE ${_BOOST_SHIM_CONF_DIR}/BoostConfig.cmake "")
+write_basic_package_version_file(
+    ${_BOOST_SHIM_CONF_DIR}/BoostConfigVersion.cmake
+    VERSION 1.89.0
+    COMPATIBILITY AnyNewerVersion)
+set(Boost_DIR ${_BOOST_SHIM_CONF_DIR} CACHE PATH
+    "Boost config provided by the tutorial-fetch shim (real 1.89.0 headers)" FORCE)
