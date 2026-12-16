@@ -58,8 +58,8 @@
 [submodule "third_party/embree/embree4.4.0"]
 	path = third_party/embree/embree4.4.0
 	url = https://github.com/embree/embree.git
-[submodule "third_party/cgal/cgal6.0.1"]
-	path = third_party/cgal/cgal6.0.1
+[submodule "third_party/cgal/cgal6.1.4"]
+	path = third_party/cgal/cgal6.1.4
 	url = https://github.com/CGAL/cgal.git
 [submodule "third_party/libigl-tutorial-data/libigl-tutorial-data-644dd410"]
 	path = third_party/libigl-tutorial-data/libigl-tutorial-data-644dd410

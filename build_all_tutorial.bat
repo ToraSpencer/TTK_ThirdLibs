@@ -14,8 +14,10 @@ rem of git symlinks, which are never materialized on a Windows checkout. libigl
 rem points CGAL's find_package(Boost) straight at the source tree, so this
 rem script merges every library's public headers into a real boost\ directory
 rem first - the same merge used by build_all_release.bat for install\boost.
-rem Parallelism is capped at 2: a full-core MSVC compile exceeds this machine's
-rem 8 GB RAM (the build shell was killed by memory pressure on 2026-12-01).
+rem Parallelism is capped at 2 by default: a full-core MSVC compile exceeds
+rem this machine's 8 GB RAM (the build shell was killed by memory pressure
+rem on 2026-12-01). Pre-set TUTORIAL_PARALLEL to override (more RAM allows
+rem a higher value), e.g. "set TUTORIAL_PARALLEL=8" before running.
 
 cd /d "%~dp0"
 
@@ -64,7 +66,7 @@ cmake -S "%SRC%" -B "%BUILD%" -G "Visual Studio 17 2022" -A x64 ^
   -DLIBIGL_BUILD_TESTS=OFF ^
   -DLIBIGL_GLFW_TESTS=OFF ^
   "-DFETCHCONTENT_SOURCE_DIR_BOOST=%SHIM%" ^
-  "-DFETCHCONTENT_SOURCE_DIR_CGAL=%~dp0third_party\cgal\cgal6.0.1" ^
+  "-DFETCHCONTENT_SOURCE_DIR_CGAL=%~dp0third_party\cgal\cgal6.1.4" ^
   "-DFETCHCONTENT_SOURCE_DIR_CYCODEBASE=%~dp0third_party\cycodebase\cycodebase-e36f3cff" ^
   "-DFETCHCONTENT_SOURCE_DIR_EIGEN=%~dp0third_party\eigen\eigen5.0.1" ^
   "-DFETCHCONTENT_SOURCE_DIR_EMBREE=%~dp0third_party\embree\embree4.4.0" ^
@@ -86,7 +88,8 @@ if errorlevel 1 (
 )
 
 echo [3/3] Building tutorials (Release)...
-cmake --build "%BUILD%" --config Release --parallel 2
+if not defined TUTORIAL_PARALLEL set "TUTORIAL_PARALLEL=2"
+cmake --build "%BUILD%" --config Release --parallel %TUTORIAL_PARALLEL%
 if errorlevel 1 (
   pause
   exit /b 1
@@ -95,4 +98,6 @@ if errorlevel 1 (
 echo [OK] libigl tutorials built into "%BUILD%\bin"
 endlocal
 
-pause
+rem Skip the pause when orchestrated by another script (TTK_NO_PAUSE=1);
+rem keep it for the double-click entry so the window stays open.
+if not defined TTK_NO_PAUSE pause
