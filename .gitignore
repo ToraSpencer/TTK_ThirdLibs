@@ -66,3 +66,9 @@ tutorial/
 # build_all_tutorial.bat for the tutorial FetchContent shim (regenerated on
 # demand; git cannot represent a junction and would track its contents).
 third_party/boost/tutorial-fetch-shim/boost/
+
+# Vendored MinGW-w64 toolchain: re-include everything under it so the global
+# *.exe/*.dll/*.a/*.lib rules above cannot strip the compiler, its runtime
+# DLLs and import archives - without them the toolchain would be unusable.
+!tools/mingw64/
+!tools/mingw64/**
