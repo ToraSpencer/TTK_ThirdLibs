@@ -24,7 +24,11 @@ Tora's toolkit - third libraries：以 git submodule 方式托管第三方开源
 | GLFW | 3.4.0（tag `3.4.0`，固定 commit `3327050c`），位于 `third_party/glfw/glfw3.4.0`（`glfw/glfw`）；OpenGL 窗口与输入上下文，供 libigl 的 igl::glfw 模块经 `FETCHCONTENT_SOURCE_DIR_GLFW` 使用，也独立安装 |
 | glad | libigl-glad @ commit `651a4251`（目录名 `third_party/glad/glad-651a4251`，`libigl/libigl-glad`）；glad 0.1.34 生成的 OpenGL 4.1 core loader，供 libigl 的 igl::opengl 模块经 `FETCHCONTENT_SOURCE_DIR_GLAD` 使用，也独立安装 |
 | libigl | 2.6.4（tag `v2.6.4`，gitlink 固定 commit `7100764c`），位于 `third_party/libigl/libigl2.6.4`（`libigl/libigl`）；本体编 core+opengl+glfw 静态库（`igl::opengl::glfw::Viewer` 可用于三角网格 3D 查看器），tutorial 的 16 个依赖（glfw、embree、CGAL 等）同样以子模块维护，构建时经 `FETCHCONTENT_SOURCE_DIR_*` 重定向，另有独立的 `build_all_tutorial.bat` 构建官方 tutorial 全部章节，详见操作说明 §14 |
-| 许可证 | Boost Software License 1.0；Eigen 主要为 MPL2；OpenMesh 为 3-clause BSD；GTest 为 3-clause BSD；Dear ImGui 为 MIT；GLFW 为 zlib；glad 为 WTFPL（dav1dde/glad 生成代码，libigl 分支未附 LICENSE 文件）；libigl 为 MPL2（copyleft 模块 GPL，仅 tutorial 构建使用） |
+| MinGW-w64 工具链 | 8.5.0（构建 `x86_64-8.5.0-release-win32-seh-rt_v10-rev0`），位于 `tools/mingw64/`（NiXman/MinGW-Builds 发行版二进制，来源与 SHA256 见 `tools/SOURCE.md`）；供 GMP/MPFR 的 autotools 构建，clone 后即可用 |
+| GMP | 6.3.0（tarball `gmp-6.3.0.tar.xz`），位于 `third_party/gmp/gmp6.3.0`；autotools 纯 C 项目（MSVC 无法构建），由仓库内 MinGW-w64 gcc 构建，`--disable-assembly` 纯 C 路径（无需 m4/汇编工具） |
+| MPFR | 4.2.2（tarball `mpfr-4.2.2.tar.xz`），位于 `third_party/mpfr/mpfr4.2.2`；构建依赖已安装的 GMP |
+| CGAL | 6.1.4（tag `v6.1.4`，固定 commit `8155324d`），位于 `third_party/cgal/cgal6.1.4`（`CGAL/cgal`）；header-only，一份检出同时进 `install/cgal` 与 libigl tutorial 的 FETCHCONTENT |
+| 许可证 | Boost Software License 1.0；Eigen 主要为 MPL2；OpenMesh 为 3-clause BSD；GTest 为 3-clause BSD；Dear ImGui 为 MIT；GLFW 为 zlib；glad 为 WTFPL（dav1dde/glad 生成代码，libigl 分支未附 LICENSE 文件）；libigl 为 MPL2（copyleft 模块 GPL，仅 tutorial 构建使用）；GMP 为 LGPL-3.0/GPL-2.0 双许可；MPFR 为 LGPL-3.0+；<span style="background-color: #40E0D0;">CGAL 为 LGPL-3.0（核心）+ GPL-3.0（部分附加包）+ 商业双许可，自用无碍，闭源分发须逐包核对许可类别（见操作说明）</span> |
 
 目录约定：`third_party/<库名>/<库名><版本>/`，版本目录本身就是 submodule 路径。目录名仅用于识别版本，权威版本仍由 gitlink 钉死。
 
@@ -55,12 +59,13 @@ git submodule update --init third_party/imgui/imgui1.93.0
 git submodule update --init third_party/libigl/libigl2.6.4
 git submodule update --init third_party/glfw/glfw3.4.0
 git submodule update --init third_party/glad/glad-651a4251
+git submodule update --init third_party/cgal/cgal6.1.4
 
 cd third_party/boost/boost1.89.0
 git submodule update --init --recursive --depth 1 --jobs 8
 ```
 
-Windows 下可直接双击仓库根目录的 `完整拉取所有第三方库.bat` 完成上述全部拉取步骤：脚本会先做一次全量状态检查，全部就绪时直接退出、不做更新与 checkout；否则同步并递归拉取 6 个库及 libigl tutorial 的 16 个依赖库（含 Boost 的 170 个嵌套子模块），失败自动多轮及逐项重试、清理中断残留，可重复运行；仅在未设置时补齐 `.git/config` 的网络超时项。
+Windows 下可直接双击仓库根目录的 `完整拉取所有第三方库.bat` 完成上述全部拉取步骤：脚本会先做一次全量状态检查，全部就绪时直接退出、不做更新与 checkout；否则同步并递归拉取 7 个库及 libigl tutorial 的 15 个其它依赖库（CGAL 6.1.4 由安装版兼任，含 Boost 的 170 个嵌套子模块），失败自动多轮及逐项重试、清理中断残留，可重复运行；仅在未设置时补齐 `.git/config` 的网络超时项。
 
 克隆后 `third_party/boost/boost1.89.0` 只有空骨架：<span style="background-color: #40E0D0;">Boost 嵌套子模块的初始化状态不会随仓库同步，必须用上面的命令补拉。</span>推荐一次拉取全部 170 个子模块（浅克隆）；只做嵌入式使用时，也可以只拉 `geometry` + `serialization` 的依赖闭包，见[操作说明 §2.3](操作说明.md#23-只拉取依赖闭包可选)。Eigen、OpenMesh、GTest 与 Dear ImGui 都没有嵌套子模块，执行 `git submodule update --init` 后即可直接使用。
 
@@ -118,8 +123,11 @@ target_link_libraries(your_target PRIVATE imgui)
 | GLFW 3.4.0 | `third_party/glfw/build_release.bat` / `build_debug.bat` | `include/` + `libs/glfw3.lib`（含 CMake 配置） |
 | glad (libigl-glad @ 651a4251) | `third_party/glad/build_release.bat` / `build_debug.bat` | `include/`（`glad/` + `KHR/`）+ `libs/glad.lib` |
 | libigl 2.6.4 | `third_party/libigl/build_release2.6.4.bat` / `build_debug2.6.4.bat` | `include/`（igl 核心 + opengl/glfw 模块头，含自带 Eigen 5.0.1）+ `libs/`（`igl`、`igl_opengl`、`igl_glfw`，及 FetchContent 构建的 `glad`、`glfw3`；含 CMake 配置） |
+| GMP 6.3.0 | `third_party/gmp/build_release6.3.0.bat` / `build_debug6.3.0.bat` | `include/` + `bin/libgmp-10.dll` + `libs/libgmp.dll.a`（MinGW-w64 gcc 构建的 DLL 与 import 库，MSVC 直接链接 import 库，运行时需要 dll 在 PATH 或 exe 同目录） |
+| MPFR 4.2.2 | `third_party/mpfr/build_release4.2.2.bat` / `build_debug4.2.2.bat` | `include/` + `bin/libmpfr-*.dll` + `libs/libmpfr.dll.a`（依赖已安装的 GMP DLL） |
+| CGAL 6.1.4 | `third_party/cgal/build_release6.1.4.bat` / `build_debug6.1.4.bat` | `include/`（合并后的 CGAL 头）+ `libs/cmake/CGAL`（CMake 配置；header-only，无库文件） |
 
-仓库根目录另有 `build_all_release.bat` / `build_all_debug.bat`，按上表顺序调用八个库的对应脚本：单个库失败不会中断其余库，全部结束后汇总结果，有失败时以非零退出码返回。此外 `build_all_tutorial.bat` 以 libigl 子模块为源码构建官方 tutorial 全部章节（Release，产物在 `tutorial\libigl_tutorial\bin\Release\`，85 个 exe，构建期不联网），其 16 个依赖库只随该构建使用、不进 `install/`。
+仓库根目录另有 `build_all_release.bat` / `build_all_debug.bat`，按上表顺序调用十一个库的对应脚本：单个库失败不会中断其余库，全部结束后汇总结果，有失败时以非零退出码返回。此外 `build_all_tutorial.bat` 以 libigl 子模块为源码构建官方 tutorial 全部章节（Release，产物在 `tutorial\libigl_tutorial\bin\Release\`，85 个 exe，构建期不联网），其 15 个其余依赖库只随该构建使用、不进 `install/`（CGAL 6.1.4 由安装版兼任）。新机器首次使用可双击 `setup_and_build_tutorial.bat` 一步到位：检查前提（Git for Windows、CMake、VS2022 的 MSVC x64 工具集）→ 调用 `完整拉取所有第三方库.bat`（双击入口，实际逻辑在 `fetch_all_submodules.bat`）拉齐子模块 → 构建 tutorial；可传数字参数设置 MSVC 编译并行度（默认 2，8 GB 内存机器的上限；内存充裕时如 `setup_and_build_tutorial.bat 8`）。
 
 前置条件：CMake 在 `PATH` 中、安装 Visual Studio 2022、Boost 的全部嵌套子模块已初始化。输出统一为 x64 静态库。产物布局、CMake 用法与限制见 [操作说明.md §10](操作说明.md#10-预编译与安装脚本)。
 
