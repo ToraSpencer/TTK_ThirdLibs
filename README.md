@@ -124,7 +124,7 @@ target_link_libraries(your_target PRIVATE imgui)
 | glad (libigl-glad @ 651a4251) | `third_party/glad/build_release.bat` / `build_debug.bat` | `include/`（`glad/` + `KHR/`）+ `libs/glad.lib` |
 | libigl 2.6.4 | `third_party/libigl/build_release2.6.4.bat` / `build_debug2.6.4.bat` | `include/`（igl 核心 + opengl/glfw 模块头，含自带 Eigen 5.0.1）+ `libs/`（`igl`、`igl_opengl`、`igl_glfw`，及 FetchContent 构建的 `glad`、`glfw3`；含 CMake 配置） |
 | GMP 6.3.0 | `third_party/gmp/build_release6.3.0.bat` / `build_debug6.3.0.bat` | `include/` + `bin/libgmp-10.dll` + `libs/libgmp.dll.a`（MinGW-w64 gcc 构建的 DLL 与 import 库，MSVC 直接链接 import 库，运行时需要 dll 在 PATH 或 exe 同目录） |
-| MPFR 4.2.2 | `third_party/mpfr/build_release4.2.2.bat` / `build_debug4.2.2.bat` | `include/` + `bin/libmpfr-*.dll` + `libs/libmpfr.dll.a`（依赖已安装的 GMP DLL） |
+| MPFR 4.2.2 | `third_party/mpfr/build_release4.2.2.bat` / `build_debug4.2.2.bat` | `include/` + `bin/libmpfr-6.dll` + `libs/libmpfr.dll.a`（依赖已安装的 GMP DLL） |
 | CGAL 6.1.4 | `third_party/cgal/build_release6.1.4.bat` / `build_debug6.1.4.bat` | `include/`（合并后的 CGAL 头）+ `libs/cmake/CGAL`（CMake 配置；header-only，无库文件） |
 
 仓库根目录另有 `build_all_release.bat` / `build_all_debug.bat`，按上表顺序调用十一个库的对应脚本：单个库失败不会中断其余库，全部结束后汇总结果，有失败时以非零退出码返回。此外 `build_all_tutorial.bat` 以 libigl 子模块为源码构建官方 tutorial 全部章节（Release，产物在 `tutorial\libigl_tutorial\bin\Release\`，85 个 exe，构建期不联网），其 15 个其余依赖库只随该构建使用、不进 `install/`（CGAL 6.1.4 由安装版兼任）。新机器首次使用可双击 `setup_and_build_tutorial.bat` 一步到位：检查前提（Git for Windows、CMake、VS2022 的 MSVC x64 工具集）→ 调用 `完整拉取所有第三方库.bat`（双击入口，实际逻辑在 `fetch_all_submodules.bat`）拉齐子模块 → 构建 tutorial；可传数字参数设置 MSVC 编译并行度（默认 2，8 GB 内存机器的上限；内存充裕时如 `setup_and_build_tutorial.bat 8`）。
