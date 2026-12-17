@@ -40,12 +40,31 @@ if not exist "%TOOLBIN%\gcc.exe" (
   echo   tools\mingw64 is required - see tools\SOURCE.md.
   exit /b 1
 )
-where bash >nul 2>nul
-if errorlevel 1 (
-  echo [FAILED] bash was not found in PATH. Git for Windows is required
-  echo   to drive MPFR's autotools build.
+rem Locate a usable bash + cygpath pair. A default Git for Windows install
+rem only adds Git\cmd to PATH, so bash may be absent even though git works;
+rem the script therefore derives bash from the git.exe location. WSL's
+rem System32\bash.exe lacks cygpath and is skipped.
+set "FOUND_BASH="
+set "PF86=%ProgramFiles(x86)%"
+for /f "delims=" %%I in ('where bash 2^>nul') do (
+  if not defined FOUND_BASH if exist "%%~dpIcygpath.exe" set "FOUND_BASH=%%~dpI"
+)
+if not defined FOUND_BASH for /f "delims=" %%I in ('where git 2^>nul') do (
+  if not defined FOUND_BASH for %%J in ("%%~dpI..\usr\bin") do (
+    if exist "%%~fJ\bash.exe" if exist "%%~fJ\cygpath.exe" set "FOUND_BASH=%%~fJ\"
+  )
+)
+if not defined FOUND_BASH for %%D in ("%ProgramFiles%\Git" "%PF86%\Git" "%LOCALAPPDATA%\Programs\Git") do (
+  if not defined FOUND_BASH if exist "%%~D\usr\bin\bash.exe" if exist "%%~D\usr\bin\cygpath.exe" set "FOUND_BASH=%%~D\usr\bin\"
+)
+if not defined FOUND_BASH (
+  echo [FAILED] bash.exe/cygpath.exe not found. Git for Windows is required
+  echo   to drive this autotools build. The script auto-locates bash from
+  echo   git.exe, so a default Git install suffices. If git.exe is missing
+  echo   from PATH too, install Git for Windows: https://git-scm.com/download/win
   exit /b 1
 )
+set "PATH=%FOUND_BASH%;%PATH%"
 
 rem Forward-slash forms for bash; backslashes inside the quoted command would
 rem be eaten by the shell.
